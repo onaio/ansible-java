@@ -32,6 +32,7 @@ galaxy_info:
         - bionic
         - jammy
         - noble
+        - resolute
     - name: FreeBSD
       versions:
         - "10.2"
