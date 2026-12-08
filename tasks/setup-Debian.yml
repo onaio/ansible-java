@@ -7,18 +7,31 @@
     state: directory
     recurse: true
   when:
-    - ansible_distribution == 'Ubuntu'
-    - ansible_distribution_version is version("18.04", ">=")
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - ansible_facts['distribution_version'] is version("18.04", ">=")
+
+- name: Remove the OpenJDK PPA list file written by apt_repository
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/ppa_openjdk_r_ppa_{{ ansible_facts['distribution_release'] }}.list"
+    state: absent
+  when:
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - ansible_facts['distribution_version'] == '16.04'
 
 - name: Add Java 11 Repository for ubuntu 16.04
   become: true
   become_user: root
-  ansible.builtin.apt_repository:
-    repo: "ppa:openjdk-r/ppa"
+  ansible.builtin.deb822_repository:
+    name: openjdk-r-ppa
+    types: deb
+    uris: https://ppa.launchpadcontent.net/openjdk-r/ppa/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xF7C313DB11F1ED148BB5117C08B3810CB7017B89
     state: present
   when:
-    - ansible_distribution == 'Ubuntu'
-    - ansible_distribution_version == '16.04'
+    - ansible_facts['distribution'] == 'Ubuntu'
+    - ansible_facts['distribution_version'] == '16.04'
   register: openjdk11repo
 
 - name: Update and upgrade apt packages for ubuntu 16.04 # noqa: no-handler
